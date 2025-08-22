@@ -99,3 +99,31 @@ func TestRangeChannel(t *testing.T) {
 		fmt.Println(msg)
 	}
 }
+
+
+func TestSelectChannel(t *testing.T) {
+	channel1 := make(chan string)
+	channel2 := make(chan string)
+
+	defer close(channel1)
+	defer close(channel2)
+
+	go GiveMeResponse(channel1)
+	go GiveMeResponse(channel2)
+
+	counter := 0
+	for {	
+		select {
+		case msg1 := <-channel1:
+			fmt.Println("From channel 1: " + msg1)
+			counter++
+		case msg2 := <-channel2:
+			fmt.Println("From channel 2: " + msg2)
+			counter++
+		}
+
+		if counter == 2 {
+			break
+		}
+	}
+}
