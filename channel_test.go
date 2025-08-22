@@ -127,3 +127,32 @@ func TestSelectChannel(t *testing.T) {
 		}
 	}
 }
+
+func TestDefaultSelectChannel(t *testing.T) {
+	channel1 := make(chan string)
+	channel2 := make(chan string)
+
+	defer close(channel1)
+	defer close(channel2)
+
+	go GiveMeResponse(channel1)
+	go GiveMeResponse(channel2)
+
+	counter := 0
+	for {	
+		select {
+		case msg1 := <-channel1:
+			fmt.Println("From channel 1: " + msg1)
+			counter++
+		case msg2 := <-channel2:
+			fmt.Println("From channel 2: " + msg2)
+			counter++
+		default:
+			fmt.Println("Waiting message...")
+		}
+
+		if counter == 2 {
+			break
+		}
+	}
+}
