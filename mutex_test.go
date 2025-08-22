@@ -42,3 +42,57 @@ func TestMutex(t *testing.T) {
 	// this final value will be 100000
 	fmt.Println("Counter:", x)
 }
+
+
+/*
+	RWMutex (Read Write Mutex)
+
+	Sometimes, we need to apply locking not only when modifying data,
+	but also when reading data.
+
+	We could use a regular Mutex, but the issue is that both read and write
+	operations would compete with each other.
+
+	Go provides a struct called RWMutex (Read Write Mutex) to handle this.
+	This type of Mutex has two kinds of locks:
+	- A lock for reading (RLock)
+	- A lock for writing (Lock)
+
+	The benefit is that multiple goroutines can safely read data at the same time
+	using RLock, but only one goroutine can hold the write lock (Lock).
+*/
+
+
+type BankAccount struct {
+	RWMutex sync.RWMutex
+	Balance int
+}
+
+func (account *BankAccount) AddBalance(amount int) {
+	account.RWMutex.Lock()
+	account.Balance += amount
+	account.RWMutex.Unlock()
+}
+
+func (account *BankAccount) GetBalance() int {
+	account.RWMutex.RLock()
+	balance := account.Balance
+	account.RWMutex.RUnlock()
+	return balance
+}
+
+func TestRWMutex(t *testing.T) {
+	account := BankAccount{}
+
+	for range 100 {
+		go func() {
+			for range 100 {
+				account.AddBalance(1)
+				fmt.Println(account.GetBalance())
+			}
+		}()
+	}
+
+	time.Sleep(5 * time.Second)
+	fmt.Println("Total balance:", account.GetBalance())
+}
