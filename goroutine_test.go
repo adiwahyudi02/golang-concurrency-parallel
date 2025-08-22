@@ -17,3 +17,15 @@ func TestCreateGoroutine(t *testing.T) {
 
 	time.Sleep(1 * time.Second)
 }
+
+func DisplayNumber(number int) {
+	fmt.Println(number)
+}
+
+func TestCreateManyGoroutine(t *testing.T) {
+	for i := range 100000 {
+		go DisplayNumber(i)
+	}
+
+	time.Sleep(5 * time.Second)
+}
