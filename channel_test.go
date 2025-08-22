@@ -2,6 +2,7 @@ package golangconcurrencyparallel
 
 import (
 	"fmt"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -80,4 +81,21 @@ func TestBufferedChannel(t *testing.T) {
 
 	time.Sleep(2 * time.Second)
 	fmt.Println("Finished")
+}
+
+
+func TestRangeChannel(t *testing.T) {
+	channel := make(chan string)
+
+	go func() {
+		for i := range 10 {
+			channel <- "Hello " + strconv.Itoa(i)
+		}
+
+		close(channel)
+	}()
+
+	for msg := range channel {
+		fmt.Println(msg)
+	}
 }
